@@ -478,17 +478,112 @@ title: Recipe Complexity and Ratings
 
     <h2>Hypothesis Testing</h2>
 
-    <p>
-      Here we conduct hypothesis testing to investigate
-      the relationship between recipe complexity and ratings.
-    </p>
+    
+<h2>Hypothesis Testing</h2>
 
+<p>
+  For our hypothesis test, we wanted to investigate whether
+  recipes with many ingredients have different average ratings
+  compared to recipes with fewer ingredients. We grouped recipes
+  into two categories: recipes with more than 9 ingredients
+  and recipes with 9 or fewer ingredients.
+</p>
+
+<h3>Null and Alternative Hypotheses</h3>
+
+<p>
+  <strong>Null Hypothesis:</strong> In the population of recipes,
+  ratings of recipes with many ingredients and recipes with
+  few ingredients come from the same distribution. Any
+  difference in mean rating in our sample is due to random chance.
+</p>
+
+<p>
+  <strong>Alternative Hypothesis:</strong> Recipes with many
+  ingredients have a different mean rating than recipes with
+  few ingredients.
+</p>
+
+<h3>Test Statistic and Significance Level</h3>
+
+<p>
+  <strong>Test Statistic:</strong> The test statistic we'll
+  be using is the absolute difference in means. This will
+  give us a two-sided result, where a low p-value means a
+  difference between the avg_ratings of high and low
+  ingredient count recipes.
+</p>
+
+<p>
+  <strong>Significance Level:</strong> Standard 0.05 level.
+</p>
+
+<h3>Results</h3>
+
+<p>
+  We grouped recipes based on their number of ingredients.
+  Recipes with more than 9 ingredients were placed in the
+  "many ingredients" group, while recipes with 9 or fewer
+  ingredients were placed in the "few ingredients" group.
+  We then ran 10,000 permutations to calculate our p-value.
+</p>
+
+<p>
+  The observed difference in mean ratings (many ingredients
+  minus few ingredients) was approximately -0.0022.
+  The resulting p-value was 0.3781.
+</p>
+
+<h3>Permutation Test Visualization</h3>
+
+<iframe
+  src="assets/hypothesis-test-ingredients.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<p>
+  This histogram shows the distribution of the differences
+  in mean ratings from our 10,000 permutations. The red
+  line represents our observed difference in mean ratings.
+  The observed difference is not very extreme compared to
+  the simulated differences.
+</p>
+
+<h3>Conclusion</h3>
+
+<p>
+  Because our p-value is 0.3781, which is higher than the
+  0.05 significance level we were looking at, we fail to
+  reject the null hypothesis. This means that we do not
+  have enough evidence to conclude that high ingredient
+  recipes and low ingredient recipes have different mean
+  ratings. Any difference we observed could be due to
+  random chance.
+</p>
+
+<hr>
     <h2>Framing a Prediction Problem</h2>
 
-    <p>
-      Here we define our prediction problem, response variable,
-      explanatory variables, and evaluation metric.
-    </p>
+<p>
+  Our Prediction Problem is to predict the recipe's rating,
+  using regression. We want to predict a recipe's rating
+  because it's the most significant quality of a recipe
+  that someone may want to forecast. Since the dataframe
+  can have multiple rows per recipe, we'll make sure to
+  account for that when setting up our regression model.
+</p>
+
+<p>
+  We'll use RMSE to score our prediction model, which is
+  useful since RMSE will be in the same units as the target
+  (rating). We'll also make sure to use data from columns
+  readily available to use before a recipe is rated, meaning
+  we can't use the review text or the number of reviews,
+  but we can use <code>n_ingredients</code> or
+  <code>n_steps</code>.
+</p>
 
     <h2>Baseline Model</h2>
 
