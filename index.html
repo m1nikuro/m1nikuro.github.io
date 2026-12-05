@@ -30,18 +30,6 @@ title: Recipe Complexity and Ratings
       whether putting more time and effort into preparing a recipe actually 
       leads to better results
     </p>
-    
-    <h2>Dataset Overview</h2> 
-    
-    <p>There are 234429 rows in our dataset that we are using from the DSC 80 final
-    project website. This means there can be more than one row (review) per recipe.
-    The important columns are n_step, n_ingredients, and avg_rating. 
-    n_steps is a column of intergers which simply states how many steps are in a given recipe. 
-    n_ingredients is a column of list lengths, containing the number of ingredients ints. 
-    avg_rating is a column with floats between 1.0 and 5.0, where 1.0 is the worst score 
-    (1 star) and 5.0 is the best score (5 stars). 
-    </p>
-
     <h2>Data Cleaning and Exploratory Data Analysis</h2>
 
 
@@ -83,10 +71,10 @@ title: Recipe Complexity and Ratings
 <h3>Data Cleaning</h3>
 
 <p>
-  Before conducting our analysis, we performed several data
-  cleaning and feature engineering steps to prepare our dataset.
+  Before going on with our analysis, we performed several data
+  cleaning and feature engineering steps to clean our dataset.
   First, the original nutrition column contained nutritional
-  information stored as lists inside strings. We extracted
+  information stored as lists inside strings. We distributed
   these values into seven separate numerical columns:
   calories, total_fat, sugar, sodium, protein, saturated_fat,
   and carbohydrates. This allowed us to analyze each
@@ -97,7 +85,8 @@ title: Recipe Complexity and Ratings
   Next, we noticed that some recipes had a rating of 0.0.
   Since ratings are measured on a scale from 1 to 5, we treated
   these zero ratings as missing values and replaced them with
-  NaN. This prevented invalid ratings from affecting our
+  NaN using numpy and the replace method. 
+  This prevented invalid ratings from affecting our
   calculations.
 </p>
 
@@ -106,7 +95,8 @@ title: Recipe Complexity and Ratings
   grouping reviews by recipe name and calculating the mean
   rating. We stored these averages in a new column called
   avg_rating. This allowed us to compare recipe characteristics
-  with overall recipe ratings instead of individual reviews.
+  with overall recipe ratings instead of individual reviews. We 
+  believe this will give an overall insight.
 </p>
 
 <p>
@@ -125,7 +115,7 @@ title: Recipe Complexity and Ratings
   engineering steps. Each row represents a recipe review.
 </p>
 
-<!-- REPLACE THIS COMMENT WITH YOUR CLEANED DATAFRAME HTML TABLE -->
+<!--CLEANED DATA FRAME HTML TABLE -->
 
 <hr>
 
@@ -300,12 +290,191 @@ title: Recipe Complexity and Ratings
 
 <hr>
     
-    <h2>Assessment of Missingness</h2>
+    
+<h2>Assessment of Missingness</h2>
 
-    <p>
-      Here we investigate missing data in our dataset and
-      evaluate potential explanations for missingness.
-    </p>
+<h3>NMAR Analysis</h3>
+
+<p>
+  For our missingness analysis, we focused on the rating
+  column, which has approximately 6.41% missing values.
+  Ratings represent how users evaluate recipes on a scale
+  from 1 to 5.
+</p>
+
+<p>
+  We think that the missingness in the rating column could
+  potentially be NMAR (Not Missing At Random). For example,
+  people might be more likely to leave a rating if they
+  really liked or disliked a recipe. This means that whether
+  someone leaves a rating could depend on how they actually
+  felt about the recipe.
+</p>
+
+<p>
+  However, we cannot know for sure if the missingness is
+  NMAR just by looking at our dataset. To better understand
+  this, it would help to have more information about users,
+  such as whether they enjoyed the recipe or why they chose
+  not to leave a rating. This could help explain the
+  missingness and potentially make it MAR instead.
+</p>
+
+<hr>
+
+<h3>Missingness Dependency</h3>
+
+<p>
+  We wanted to see whether the missingness of the rating
+  column depends on other columns in our dataset. To do
+  this, we created a new column called rating_missing,
+  which is True if the rating is missing and False if
+  the rating is present.
+</p>
+
+<p>
+  We performed permutation tests using 1,000 repetitions
+  and a significance level of 0.05. We used the absolute
+  difference in means as our test statistic to compare
+  the two groups: rows where rating was missing and rows
+  where rating was not missing.
+</p>
+
+<h4>Test 1: Rating Missingness vs. Number of Ingredients</h4>
+
+<p>
+  First, we tested whether the missingness of ratings
+  depends on the number of ingredients in a recipe.
+</p>
+
+<p>
+  <strong>Null Hypothesis:</strong> The distribution of
+  the number of ingredients is the same whether or not
+  the rating is missing.
+</p>
+
+<p>
+  <strong>Alternative Hypothesis:</strong> The distribution
+  of the number of ingredients is different depending on
+  whether the rating is missing.
+</p>
+
+<p>
+  <strong>Test Statistic:</strong> The absolute difference
+  in mean number of ingredients between rows with missing
+  ratings and rows with non-missing ratings.
+</p>
+
+<p>
+  The observed test statistic was approximately 0.161.
+  After running 1,000 permutations, none of the simulated
+  test statistics were as large as the observed statistic,
+  giving us a p-value below 0.001.
+</p>
+
+<p>
+  Since the p-value is below 0.05, we reject the null
+  hypothesis. This suggests that the missingness of ratings
+  does depend on the number of ingredients in a recipe.
+</p>
+
+<h4>Permutation Test Results</h4>
+
+<iframe
+  src="assets/rating-missingness-permutation.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<p>
+  This histogram shows the distribution of our simulated
+  test statistics from the permutation test. The red line
+  represents our observed statistic of approximately 0.161.
+  Since the observed statistic is larger than all of the
+  simulated statistics, this explains why our p-value
+  was below 0.001.
+</p>
+
+<h4>Number of Ingredients by Rating Missingness</h4>
+
+<iframe
+  src="assets/ingredients-by-rating-missingness.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<p>
+  This histogram compares the number of ingredients
+  between recipes with missing ratings and recipes with
+  ratings. It helps visualize the differences between
+  the two groups and gives us a better idea of why our
+  permutation test found a statistically significant result.
+</p>
+
+<hr>
+
+<h4>Test 2: Rating Missingness vs. Preparation Time</h4>
+
+<p>
+  Next, we tested whether the missingness of ratings
+  depends on how long a recipe takes to prepare. We used
+  the minutes column for this test.
+</p>
+
+<p>
+  <strong>Null Hypothesis:</strong> The distribution of
+  preparation times is the same whether or not the rating
+  is missing.
+</p>
+
+<p>
+  <strong>Alternative Hypothesis:</strong> The distribution
+  of preparation times is different depending on whether
+  the rating is missing.
+</p>
+
+<p>
+  <strong>Test Statistic:</strong> The absolute difference
+  in mean preparation time between rows with missing
+  ratings and rows with non-missing ratings.
+</p>
+
+<p>
+  The observed difference in mean preparation time was
+  approximately 51.5 minutes. After running 1,000
+  permutations, we got a p-value of 0.135.
+</p>
+
+<p>
+  Since the p-value is greater than 0.05, we fail to
+  reject the null hypothesis. This means we do not have
+  enough evidence to say that the missingness of ratings
+  depends on how long a recipe takes to prepare.
+</p>
+
+<hr>
+
+<h3>Overall Conclusion</h3>
+
+<p>
+  Overall, we found that the missingness of ratings
+  appears to depend on the number of ingredients, but
+  we did not find enough evidence that it depends on
+  preparation time. This suggests that rating missingness
+  is not completely random with respect to all the
+  variables we tested.
+</p>
+
+<p>
+  These results help us better understand why some
+  recipes have missing ratings. However, there could
+  still be other factors affecting whether users leave
+  a rating that we were not able to investigate with
+  our dataset.
+</p>
+
 
     <h2>Hypothesis Testing</h2>
 
