@@ -585,31 +585,278 @@ title: Recipe Complexity and Ratings
   <code>n_steps</code>.
 </p>
 
-    <h2>Baseline Model</h2>
+    
+<h2>Baseline Model</h2>
 
-    <p>
-      Here we explain our baseline machine learning model
-      and evaluate its performance.
-    </p>
+<p>
+  Our baseline is a linear regression, implemented as a single
+  sklearn Pipeline (a ColumnTransformer for the feature
+  transformations followed by LinearRegression). It predicts
+  a recipe's mean rating per recipe from three features:
+</p>
 
-    <h2>Final Model</h2>
+<ul>
+  <li>
+    <strong>calories (quantitative):</strong> left as-is
+    (passed through unchanged).
+  </li>
+  <li>
+    <strong>n_ingredients (ordinal):</strong> binarized with
+    a threshold = 9, so recipes with more than 9 ingredients
+    get a 1 and all others get a 0.
+  </li>
+  <li>
+    <strong>has_easy (nominal):</strong> a 0/1 indicator for
+    whether 'easy' appears in a recipe's tags.
+  </li>
+</ul>
 
-    <p>
-      Here we explain our final model, feature engineering,
-      hyperparameter tuning, and model performance.
-    </p>
+<p>
+  That makes 1 quantitative, 1 ordinal, and 1 nominal feature.
+  We couldn't use a one-hot encoder because none of the
+  categorical features had more than two categories, so each
+  is already encoded as a single 0/1 column.
+</p>
 
-    <h2>Fairness Analysis</h2>
+<h3>Model Evaluation</h3>
 
-    <p>
-      Here we evaluate whether our model performs similarly
-      across different groups.
-    </p>
+<p>
+  We split the recipes 80/20 into training and test sets
+  (random_state=42) and evaluated on the test set so we could
+  measure how well the model generalizes.
+</p>
 
-    <h2>Conclusion</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Evaluation Metric</th>
+      <th>RMSE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Training RMSE</td>
+      <td>0.6407</td>
+    </tr>
+    <tr>
+      <td>Test RMSE</td>
+      <td>0.6411</td>
+    </tr>
+    <tr>
+      <td>Dummy Model RMSE</td>
+      <td>0.6410</td>
+    </tr>
+  </tbody>
+</table>
 
-    <p>
-      Here we summarize our findings and answer our
-      original research question.
-    </p>
+<p>
+  We don't think this model is good. The training and test
+  RMSE are nearly identical, so the model isn't overfitting,
+  but its test RMSE is essentially the same as the dummy
+  model's. The features give no real improvement over always
+  guessing the average rating, probably because binarizing
+  n_ingredients throws away information and ratings are
+  heavily concentrated near 5 stars.
+</p>
+
+<p>
+  In Step 7, we'll keep the quantitative features as numbers,
+  engineer more informative features, and try a more
+  flexible model.
+</p>
+
+<hr>
+
+
+    
+<h2>Final Model</h2>
+
+<h3>Hyperparameters We Plan to Tune</h3>
+
+<p>
+  We're using a random forest regressor and will tune two
+  hyperparameters:
+</p>
+
+<ul>
+  <li>
+    <strong>max_depth (values 4, 8, 12):</strong>
+    The maximum depth of each tree. Deeper trees can capture
+    more complex patterns but are more likely to overfit.
+  </li>
+  <li>
+    <strong>min_samples_leaf (values 5, 10, 20, 50):</strong>
+    The minimum number of recipes in each leaf. Larger
+    values force broader, smoother predictions.
+  </li>
+</ul>
+
+<p>
+  We chose these because both control model complexity,
+  and ratings are noisy and heavily concentrated near
+  5 stars, so a model that's too flexible would memorize
+  quirks of the training recipes. We'll fix n_estimators
+  at 100 rather than tune it, since more trees mainly make
+  predictions more stable and don't change how complex
+  the model is. We'll select the best combination with
+  3-fold cross-validation (GridSearchCV) on the training
+  set only.
+</p>
+
+<h3>Features Added</h3>
+
+<p>
+  Beyond the baseline, we engineered the following features,
+  all of which are known when a recipe is posted:
+</p>
+
+<ul>
+  <li>
+    <strong>n_tags:</strong> The number of tags on a recipe,
+    a proxy for how thoroughly it's categorized and how
+    complex it is.
+  </li>
+  <li>
+    <strong>steps_per_ingredient:</strong> The ratio of steps
+    to ingredients, which separates recipes with a long
+    process from recipes with a long ingredient list.
+  </li>
+  <li>
+    <strong>is_dessert and has_easy:</strong> Binary indicators
+    from the tags. Dessert and easy recipes attract different
+    audiences, and those audiences may rate differently.
+  </li>
+</ul>
+
+<p>
+  We also kept n_steps and n_ingredients as quantitative
+  columns (the baseline binarized n_ingredients, which threw
+  away information) and added minutes, sugar, protein, and
+  total_fat to capture preparation effort and how rich a
+  recipe is.
+</p>
+
+<h3>Model and Hyperparameters</h3>
+
+<p>
+  We used a random forest regressor, which can capture
+  non-linear relationships and interactions between
+  features that linear regression can't. We tuned max_depth
+  over [4, 8, 12] and min_samples_leaf over [5, 10, 20, 50]
+  using 3-fold GridSearchCV on the training set, with
+  n_estimators fixed at 100.
+</p>
+
+<p>
+  The best combination was max_depth = 8 and
+  min_samples_leaf = 20. Because 20 is inside the range
+  we searched (not at an edge), we're fairly confident
+  we weren't cut off from a better value.
+</p>
+
+<h3>Model Performance</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Test RMSE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Baseline Model</td>
+      <td>0.6410</td>
+    </tr>
+    <tr>
+      <td>Final Model</td>
+      <td>0.6380</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  On the same train/test split as the baseline, test RMSE
+  decreased from 0.6410 to 0.6380. This is a small
+  improvement, which fits the data: ratings are heavily
+  skewed toward 5 stars and depend on things like taste
+  and who reviewed the recipe, which aren't captured by
+  recipe attributes.
+</p>
+
+<hr>
+
+
+    
+<h2>Fairness Analysis</h2>
+
+<p>
+  We check whether our final model performs worse for recipes
+  with fewer ingredients than for recipes with more ingredients.
+</p>
+
+<p>
+  <strong>Group X (smaller recipes):</strong> Recipes with
+  9 or fewer ingredients.
+</p>
+
+<p>
+  <strong>Group Y (bigger recipes):</strong> Recipes with
+  more than 9 ingredients. (9 matches the threshold we
+  used in the baseline.)
+</p>
+
+<p>
+  <strong>Evaluation Metric:</strong> RMSE, because this
+  is a regression model, so classification metrics like
+  precision don't apply.
+</p>
+
+<p>
+  <strong>Null Hypothesis:</strong> The model is fair.
+  Its RMSE for smaller recipes and bigger recipes is
+  roughly the same, and any difference is due to random chance.
+</p>
+
+<p>
+  <strong>Alternative Hypothesis:</strong> The model is
+  unfair. Its RMSE for smaller recipes is higher than
+  its RMSE for bigger recipes.
+</p>
+
+<p>
+  <strong>Test Statistic:</strong> RMSE(smaller recipes)
+  − RMSE(bigger recipes).
+</p>
+
+<p>
+  <strong>Significance Level:</strong> 0.05.
+</p>
+
+<h3>Results</h3>
+
+<p>
+  We used our final model to make predictions on the test
+  set and separated the recipes into our two groups.
+  We then performed 1,000 permutations to see whether
+  the difference in RMSE could be due to random chance.
+</p>
+
+<p>
+  The observed difference in RMSE was approximately
+  0.00159, with a p-value of 0.448.
+</p>
+
+<h3>Conclusion</h3>
+
+<p>
+  Since this is above our 0.05 significance level, we
+  fail to reject the null hypothesis. We don't have
+  sufficient evidence that the model performs worse
+  for recipes with 9 or fewer ingredients than for
+  recipes with more than 9, and the difference we
+  observed is consistent with random chance.
+</p>
+
+<hr>
 
