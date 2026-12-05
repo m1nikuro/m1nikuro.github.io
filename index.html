@@ -44,12 +44,202 @@ title: Recipe Complexity and Ratings
 
     <h2>Data Cleaning and Exploratory Data Analysis</h2>
 
-    <p>
-      Here we describe our dataset, explain our cleaning process,
-      and explore the relationship between recipe complexity
-      and ratings.
-    </p>
+<h3>Data Cleaning</h3>
 
+<p>
+  Before conducting our analysis, we performed several cleaning
+  and feature engineering steps to prepare our dataset.
+  First, the original nutrition column contained nutritional
+  information stored as lists of values. We extracted these
+  values into seven separate numerical columns: calories,
+  total_fat, sugar, sodium, protein, saturated_fat, and
+  carbohydrates. This allowed us to work with each nutritional
+  measurement individually.
+</p>
+
+<p>
+  Next, we noticed that some recipes had a rating of 0.0.
+  Since ratings are measured on a scale from 1 to 5, we treated
+  these zero ratings as missing values and replaced them with NaN.
+</p>
+
+<p>
+  Finally, we calculated the average rating for each recipe
+  by grouping the data by recipe name and calculating the mean
+  rating. We mapped these average ratings back to the original
+  dataset in a new column called avg_rating. This allowed us
+  to compare recipe characteristics with overall recipe ratings
+  instead of individual reviews.
+</p>
+
+<h4>First Five Rows of the Cleaned Dataset</h4>
+
+<p>
+  The following table displays the first five rows of our
+  cleaned dataset after performing our cleaning and feature
+  engineering steps.
+</p>
+
+<!-- INSERT CLEANED DATAFRAME TABLE HERE LATER -->
+
+
+<hr>
+
+<h3>Univariate Analysis</h3>
+
+<p>
+  We first examined the distributions of two variables related
+  to recipe complexity: the number of steps and the number
+  of ingredients.
+</p>
+
+<h4>Distribution of Recipe Steps</h4>
+
+<iframe
+  src="assets/distribution-steps.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<p>
+  This histogram shows the distribution of the number of steps
+  required to prepare recipes. Most recipes have approximately
+  6 to 7 steps, with the majority containing between 2 and
+  13 steps. The distribution is right-skewed, meaning that
+  relatively few recipes require a much larger number of steps.
+</p>
+
+<h4>Distribution of Number of Ingredients</h4>
+
+<iframe
+  src="assets/distribution-ingredients.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<p>
+  This histogram shows the distribution of the number of
+  ingredients used in recipes. Most recipes contain approximately
+  8 ingredients, with the majority having between 3 and 16
+  ingredients. The distribution is slightly right-skewed,
+  indicating that some recipes require substantially more
+  ingredients than others.
+</p>
+
+
+<hr>
+
+<h3>Bivariate Analysis</h3>
+
+<p>
+  After examining the individual distributions, we investigated
+  the relationships between recipe complexity and average
+  recipe ratings.
+</p>
+
+<h4>Average Recipe Rating by Number of Ingredients</h4>
+
+<iframe
+  src="assets/ratings-by-ingredients.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<p>
+  This scatter plot displays the relationship between the
+  number of ingredients in a recipe and its average rating.
+  Ratings are heavily concentrated near 5.0 across different
+  ingredient counts, suggesting that the number of ingredients
+  alone may not have a strong relationship with average
+  recipe ratings.
+</p>
+
+<h4>Average Recipe Rating by Number of Steps</h4>
+
+<iframe
+  src="assets/ratings-by-steps.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<p>
+  This box plot compares average recipe ratings across
+  different groups of recipe step counts. The median rating
+  is 5.0 across all groups, although some lower-rated outliers
+  are present. This suggests that recipes with more steps
+  do not necessarily receive higher ratings than simpler
+  recipes.
+</p>
+
+
+<hr>
+
+<h3>Interesting Aggregates</h3>
+
+<p>
+  To further investigate the relationship between recipe
+  complexity and ratings, we grouped recipes according to
+  their number of ingredients. We then calculated the mean
+  rating, median rating, and number of recipes in each group.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Number of Ingredients</th>
+      <th>Mean Rating</th>
+      <th>Median Rating</th>
+      <th>Recipe Count</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1–5</td>
+      <td>4.65</td>
+      <td>5.0</td>
+      <td>13,695</td>
+    </tr>
+    <tr>
+      <td>6–10</td>
+      <td>4.62</td>
+      <td>5.0</td>
+      <td>40,304</td>
+    </tr>
+    <tr>
+      <td>11–15</td>
+      <td>4.62</td>
+      <td>5.0</td>
+      <td>22,059</td>
+    </tr>
+    <tr>
+      <td>16–20</td>
+      <td>4.64</td>
+      <td>5.0</td>
+      <td>4,329</td>
+    </tr>
+    <tr>
+      <td>21–40</td>
+      <td>4.70</td>
+      <td>5.0</td>
+      <td>645</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  The grouped table shows that average ratings remain relatively
+  consistent across all ingredient groups, ranging from 4.62
+  to 4.70. Interestingly, recipes with 21 to 40 ingredients
+  have the highest mean rating of 4.70, although this group
+  contains significantly fewer recipes. Overall, these results
+  suggest that the number of ingredients does not necessarily
+  determine how highly rated a recipe will be.
+</p>
+    
     <h2>Assessment of Missingness</h2>
 
     <p>
